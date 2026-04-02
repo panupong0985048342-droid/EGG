@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>Gifts Gachapon 🎁</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #e63946;
+  --dark: #b71c2e;
+  --yellow: #ffd166;
+  --purple: #7b2d8b;
+  --bg: #fff5f8;
+  --globe: 180px;
+  --body-w: 155px;
+  --overlap: 24px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 15%, #ffe0ec 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, #d0eaff 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, #fff0d0 0%, transparent 55%);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,8px);
+}
+
+/* ── HEADER ── */
+#header {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 8px 0 2px;
+}
+#header h1 {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.55rem;
+  color: var(--red);
+  text-shadow: 2px 2px 0 #ffd166, 4px 4px 0 #ffb3c6;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+#header p {
+  font-size: 0.65rem;
+  color: #b47fa0;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+/* ── TABS ── */
+#tabs {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 0 3px;
+}
+.tab-btn {
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.85rem;
+  padding: 4px 18px;
+  border-radius: 18px;
+  border: 2.5px solid var(--red);
+  background: white;
+  color: var(--red);
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--red);
+  color: white;
+  box-shadow: 0 3px 0 var(--dark);
+}
+
+/* ── TAB CONTENT ── */
+.tab-content {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+.tab-content.active { display: flex; }
+
+/* ══ PLAY TAB ══ */
+#tab-play {
+  align-items: center;
+  padding: 0 14px 4px;
+  gap: 4px;
+}
+
+.code-row {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.code-input {
+  flex: 1;
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.95rem;
+  padding: 7px 11px;
+  border: 2.5px solid #f0c0cc;
+  border-radius: 11px;
+  outline: none;
+  color: var(--red);
+  background: #fff8f9;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.code-input::placeholder { letter-spacing: 1px; color: #ddb0bb; font-size: 0.72rem; }
+.code-input:focus { border-color: var(--red); }
+.code-btn {
+  font-family: 'Fredoka One', cursive;
+  padding: 7px 13px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 11px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  box-shadow: 0 3px 0 var(--dark);
+  white-space: nowrap;
+}
+.code-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--dark); }
+#play-status { flex-shrink: 0; width: 100%; min-height: 18px; }
+
+/* Machine container */
+#machine-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+}
+.machine-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+}
+
+/* Globe */
+.globe-wrap { position: relative; z-index: 2; }
+.globe {
+  width: var(--globe); height: var(--globe);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 30%,
+    rgba(255,255,255,0.85) 0%,
+    rgba(190,225,255,0.65) 40%,
+    rgba(140,195,240,0.5) 70%,
+    rgba(100,165,220,0.4) 100%);
+  border: 3px solid rgba(180,220,255,0.7);
+  box-shadow:
+    inset -12px -12px 28px rgba(80,140,200,0.25),
+    inset 9px 9px 20px rgba(255,255,255,0.6),
+    0 4px 18px rgba(80,140,200,0.3),
+    0 0 0 2px rgba(255,255,255,0.5);
+  overflow: hidden;
+  position: relative;
+}
+.globe-shine {
+  position: absolute;
+  top: 9px; left: 14px;
+  width: 44px; height: 26px;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.85), transparent 70%);
+  border-radius: 50%;
+  transform: rotate(-20deg);
+  pointer-events: none;
+  z-index: 10;
+}
+#capsule-container {
+  position: absolute; inset: 0;
+  border-radius: 50%; overflow: hidden;
+}
+.capsule {
+  position: absolute;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset -3px -3px 6px rgba(0,0,0,0.2), inset 2px 2px 4px rgba(255,255,255,0.5), 0 1px 4px rgba(0,0,0,0.15);
+  animation: wobble 3s ease-in-out infinite;
+  overflow: hidden;
+}
+.capsule::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 50%;
+  border-radius: 50% 50% 0 0;
+  background: rgba(255,255,255,0.3);
+}
+.capsule::after {
+  content: ''; position: absolute;
+  top: 20%; left: 18%; width: 28%; height: 18%;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50%; transform: rotate(-20deg);
+}
+@keyframes wobble {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-2px) rotate(2deg); }
+  66% { transform: translateY(1px) rotate(-1deg); }
+}
+
+/* Machine body */
+.machine-body {
+  background: linear-gradient(180deg, var(--red) 0%, #c0392b 60%, var(--dark) 100%);
+  border-radius: 14px 14px 10px 10px;
+  width: var(--body-w);
+  margin-top: calc(var(--overlap) * -1);
+  padding-top: calc(var(--overlap) + 5px);
+  padding-left: 12px; padding-right: 12px; padding-bottom: 9px;
+  box-shadow: 0 5px 0 var(--dark), 0 8px 14px rgba(0,0,0,0.3),
+    inset 3px 0 5px rgba(255,255,255,0.12),
+    inset -3px 0 5px rgba(0,0,0,0.15);
+  position: relative; z-index: 1;
+}
+.machine-body::before {
+  content: ''; position: absolute;
+  top: 0; left: 7px; right: 7px; height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  border-radius: 2px;
+}
+.machine-logo {
+  font-family: 'Fredoka One', cursive;
+  color: var(--yellow);
+  font-size: 0.58rem;
+  text-align: center;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+  margin-bottom: 5px;
+}
+.pool-indicator {
+  display: flex; gap: 3px; justify-content: center; margin-bottom: 5px;
+}
+.pool-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  border: 1.5px solid rgba(255,255,255,0.4);
+  cursor: pointer; transition: all 0.2s;
+}
+.pool-dot.active { background: var(--yellow); border-color: white; box-shadow: 0 0 4px var(--yellow); }
+
+.slot-area {
+  background: #222; border-radius: 8px;
+  padding: 4px; margin: 3px 0;
+  border: 2px solid #111;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+  min-height: 38px;
+  display: flex; align-items: center; justify-content: center;
+}
+.slot-result { display: none; flex-direction: column; align-items: center; gap: 1px; }
+.slot-capsule-mini {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+@keyframes popIn {
+  0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.slot-text { color: white; font-size: 0.48rem; font-weight: 700; text-align: center; max-width: 95px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty-state { color: rgba(255,255,255,0.4); font-size: 0.55rem; text-align: center; font-weight: 700; letter-spacing: 0.5px; line-height: 1.4; }
+.rolling-text { color: rgba(255,255,255,0.6); font-size: 0.55rem; font-weight: 700; letter-spacing: 1px; animation: blink 0.8s infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+.crank-btn {
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.85rem; width: 100%;
+  padding: 7px 8px;
+  background: linear-gradient(180deg, var(--yellow) 0%, #f5a623 100%);
+  border: none; border-radius: 9px;
+  color: #7a3d00; cursor: pointer;
+  box-shadow: 0 3px 0 #c47a00;
+  transition: all 0.12s; letter-spacing: 1px;
+  margin-top: 3px; position: relative; overflow: hidden;
+}
+.crank-btn:active { transform: translateY(3px); box-shadow: 0 0px 0 #c47a00; }
+.crank-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.crank-btn::after {
+  content: ''; position: absolute;
+  top: 0; left: -100%; width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  animation: shimmer 2.5s infinite;
+}
+@keyframes shimmer { to { left: 200%; } }
+
+.machine-base {
+  background: linear-gradient(180deg, var(--dark) 0%, #8b0000 100%);
+  width: calc(var(--body-w) + 18px);
+  height: 12px;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 4px 0 #5a0000;
+}
+.machine-leg {
+  width: calc(var(--body-w) - 16px);
+  height: 8px;
+  background: linear-gradient(180deg, #8b0000 0%, #6b0000 100%);
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 3px 0 #4a0000;
+}
+
+/* Pool picker */
+#pool-pick-row {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+}
+.pool-pick-btn {
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.75rem;
+  padding: 5px 12px;
+  border-radius: 9px;
+  border: 2px solid;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.ppb-red  { border-color: var(--red);   background: #fff5f5; color: var(--red); }
+.ppb-prp  { border-color: var(--purple); background: #f8f0ff; color: var(--purple); }
+.ppb-org  { border-color: #f4a261;       background: #fff8f0; color: #c27a20; }
+.ppb-red.sel  { background: var(--red);    color: white; }
+.ppb-prp.sel  { background: var(--purple); color: white; }
+.ppb-org.sel  { background: #f4a261;       color: white; }
+
+/* ══ SETUP TAB ══ */
+#tab-setup {
+  padding: 6px 13px 6px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex-direction: column;
+  gap: 8px;
+}
+.setup-section {
+  background: white;
+  border-radius: 13px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 10px rgba(230,57,70,0.09);
+  border: 1.5px solid rgba(230,57,70,0.1);
+}
+.sec-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.88rem;
+  color: var(--red);
+  margin-bottom: 7px;
+}
+.setup-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.toggle-row {
+  display: flex; align-items: center; gap: 9px;
+  background: #fff5f7; border-radius: 9px;
+  padding: 7px 10px; margin-bottom: 8px;
+  border: 1.5px solid #ffd0d8; font-size: 0.75rem;
+  font-weight: 700; color: #7a4050;
+}
+.toggle-sw { position: relative; width: 38px; height: 20px; flex-shrink: 0; }
+.toggle-sw input { display: none; }
+.toggle-sl {
+  position: absolute; inset: 0;
+  background: #ddd; border-radius: 10px; cursor: pointer; transition: background 0.2s;
+}
+.toggle-sl::before {
+  content: ''; position: absolute;
+  width: 14px; height: 14px; top: 3px; left: 3px;
+  background: white; border-radius: 50%;
+  transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle-sw input:checked + .toggle-sl { background: var(--red); }
+.toggle-sw input:checked + .toggle-sl::before { transform: translateX(18px); }
+.pool-sec { background: #fff8f9; border-radius: 10px; padding: 8px 10px; border: 1.5px solid #ffd0d8; margin-bottom: 7px; }
+.pool-sec.tiny { background: #f8f0ff; border-color: #d4b0f0; }
+.pool-sec-title { font-family: 'Fredoka One', cursive; font-size: 0.8rem; margin-bottom: 6px; }
+.pool-sec-title.big { color: var(--red); }
+.pool-sec-title.tiny { color: var(--purple); }
+.gift-item { display: flex; gap: 5px; align-items: center; margin-bottom: 4px; }
+.gift-input {
+  flex: 1; font-family: 'Nunito', sans-serif;
+  font-size: 0.78rem; font-weight: 700;
+  padding: 6px 9px; border: 1.5px solid #ffd0d8;
+  border-radius: 8px; outline: none; background: white;
+}
+.tiny .gift-input { border-color: #d4b0f0; }
+.gift-input:focus { border-color: var(--red); }
+.del-btn {
+  width: 24px; height: 24px; border: none; border-radius: 50%;
+  background: #ffcdd2; color: var(--red); cursor: pointer;
+  font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.add-btn {
+  font-family: 'Fredoka One', cursive; font-size: 0.72rem;
+  padding: 4px 10px; border: 1.5px dashed #ffa0b0;
+  background: transparent; color: var(--red);
+  border-radius: 7px; cursor: pointer; width: 100%; margin-top: 2px;
+}
+.tiny .add-btn { border-color: #b090e0; color: var(--purple); }
+.save-btn {
+  width: 100%; font-family: 'Fredoka One', cursive;
+  font-size: 0.9rem; padding: 10px;
+  background: linear-gradient(135deg, var(--red), #ff6b9d);
+  color: white; border: none; border-radius: 11px;
+  cursor: pointer; box-shadow: 0 3px 0 var(--dark);
+  letter-spacing: 1px;
+}
+.save-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--dark); }
+.info-box {
+  background: linear-gradient(135deg, #fff0f5, #f0f8ff);
+  border-radius: 9px; padding: 7px 10px;
+  border: 1.5px solid #ffd0e8;
+  font-size: 0.68rem; color: #7a4060; font-weight: 600; line-height: 1.5;
+}
+.info-box strong { color: var(--red); }
+
+/* Status */
+.status-msg {
+  font-size: 0.68rem; font-weight: 700;
+  padding: 3px 9px; border-radius: 6px;
+  text-align: center; margin-top: 3px;
+}
+.status-msg.success { background: #e8fff3; color: #0a7a3f; border: 1px solid #a0e8c0; }
+.status-msg.error   { background: #fff0f0; color: #c0392b; border: 1px solid #f0b0b0; }
+.status-msg.info    { background: #f0f5ff; color: #2356a8; border: 1px solid #b0c8f0; }
+
+/* Result overlay */
+.result-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.65); z-index: 100;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.result-overlay.show { display: flex; }
+.result-card {
+  background: white; border-radius: 22px;
+  padding: 24px 18px; width: 290px;
+  max-width: 86vw; text-align: center;
+  box-shadow: 0 14px 44px rgba(0,0,0,0.3);
+  animation: cardPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+@keyframes cardPop {
+  0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.result-capsule-big {
+  width: 76px; height: 76px; border-radius: 50%;
+  margin: 0 auto 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  box-shadow: inset -6px -6px 12px rgba(0,0,0,0.2), inset 4px 4px 9px rgba(255,255,255,0.4), 0 5px 14px rgba(0,0,0,0.15);
+  animation: spinIn 0.7s cubic-bezier(0.175,0.885,0.32,1.275);
+  position: relative;
+}
+.result-capsule-big::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 50%;
+  border-radius: 50% 50% 0 0;
+  background: rgba(255,255,255,0.25);
+}
+@keyframes spinIn {
+  0% { transform: rotate(-540deg) scale(0); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+.result-pool-tag {
+  display: inline-block; font-family: 'Fredoka One', cursive;
+  font-size: 0.68rem; padding: 2px 9px; border-radius: 18px; margin-bottom: 7px;
+}
+.result-pool-tag.big  { background: #ffe0e5; color: var(--red); }
+.result-pool-tag.tiny { background: #e8d8ff; color: var(--purple); }
+.result-label { font-family: 'Fredoka One', cursive; font-size: 0.76rem; color: #b47fa0; margin-bottom: 4px; }
+.result-gift-name { font-family: 'Fredoka One', cursive; font-size: 1.45rem; color: #2d1b33; margin-bottom: 16px; line-height: 1.2; word-break: break-word; }
+.result-close {
+  font-family: 'Fredoka One', cursive; font-size: 0.9rem;
+  padding: 9px 26px;
+  background: linear-gradient(135deg, var(--red), #ff6b9d);
+  color: white; border: none; border-radius: 11px;
+  cursor: pointer; box-shadow: 0 3px 0 var(--dark);
+}
+
+/* Confetti */
+.confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 99; overflow: hidden; }
+.confetti-piece {
+  position: absolute; width: 9px; height: 9px;
+  border-radius: 2px; opacity: 0;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* Shake */
+.shake { animation: shakeIt 0.5s ease; }
+@keyframes shakeIt {
+  0%,100%{transform:rotate(0)}
+  10%{transform:rotate(-6deg) scale(1.04)}
+  20%{transform:rotate(8deg) scale(1.06)}
+  30%{transform:rotate(-7deg) scale(1.05)}
+  40%{transform:rotate(9deg) scale(1.07)}
+  50%{transform:rotate(-5deg) scale(1.05)}
+  60%{transform:rotate(6deg) scale(1.04)}
+  70%{transform:rotate(-4deg) scale(1.03)}
+  80%{transform:rotate(5deg) scale(1.04)}
+  90%{transform:rotate(-3deg) scale(1.02)}
+}
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 22px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #333; color: white;
+  padding: 7px 18px; border-radius: 18px;
+  font-size: 0.78rem; font-weight: 700; z-index: 200;
+  transition: transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+  pointer-events: none; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="header">
+    <h1>🎁 Gifts Gachapon</h1>
+    <p>你想要什么礼物，转一下就知道啦！</p>
+  </div>
+
+  <!-- TABS -->
+  <div id="tabs">
+    <button class="tab-btn active" onclick="switchTab('play')">🎰 转扭蛋</button>
+    <button class="tab-btn" onclick="switchTab('setup')">✏️ 填礼物</button>
+  </div>
+
+  <!-- ═══ PLAY TAB ═══ -->
+  <div id="tab-play" class="tab-content active">
+
+    <div class="code-row">
+      <input class="code-input" id="play-code" placeholder="输入暗号，如 LOVE1" maxlength="10">
+      <button class="code-btn" onclick="loadGifts()">载入 →</button>
+    </div>
+    <div id="play-status"></div>
+
+    <div id="machine-center">
+      <div class="machine-wrap" id="machine-wrap">
+        <div class="globe-wrap">
+          <div class="globe" id="globe">
+            <div id="capsule-container"></div>
+            <div class="globe-shine"></div>
+          </div>
+        </div>
+        <div class="machine-body">
+          <div class="machine-logo">✦ GACHAPON ✦</div>
+          <div class="pool-indicator">
+            <div class="pool-dot active" id="dot-big"    onclick="selectPool('big')"></div>
+            <div class="pool-dot"        id="dot-tiny"   onclick="selectPool('tiny')"></div>
+            <div class="pool-dot"        id="dot-random" onclick="selectPool('random')"></div>
+          </div>
+          <div class="slot-area">
+            <div class="empty-state" id="slot-empty">载入礼物池后<br>点击下方按钮</div>
+            <div class="slot-result" id="slot-result">
+              <div class="slot-capsule-mini" id="slot-cap"></div>
+              <div class="slot-text" id="slot-txt"></div>
+            </div>
+            <div class="rolling-text" id="slot-rolling" style="display:none">⚙️ 滚动中...</div>
+          </div>
+          <button class="crank-btn" id="crank-btn" onclick="spinGacha()" disabled>🎰 扭一下！</button>
+        </div>
+        <div class="machine-base"></div>
+        <div class="machine-leg"></div>
+      </div>
+    </div>
+
+    <div id="pool-pick-row">
+      <button class="pool-pick-btn ppb-red sel" id="pb-big"    onclick="selectPool('big')">🎁 Big</button>
+      <button class="pool-pick-btn ppb-prp"     id="pb-tiny"   onclick="selectPool('tiny')">🌸 Tiny</button>
+      <button class="pool-pick-btn ppb-org"     id="pb-random" onclick="selectPool('random')">🎲 随机</button>
+    </div>
+
+  </div>
+
+  <!-- ═══ SETUP TAB ═══ -->
+  <div id="tab-setup" class="tab-content">
+
+    <div class="setup-section">
+      <div class="sec-title">🔑 设置专属暗号</div>
+      <div class="setup-row">
+        <input class="code-input" id="setup-code" placeholder="起个暗号，如 LOVE1" maxlength="10" style="flex:1">
+        <button class="code-btn" onclick="checkCode()">检查</button>
+      </div>
+      <div id="setup-status"></div>
+      <div class="info-box">💡 填好礼物后保存，把<strong>暗号</strong>告诉 TA，TA 输入即可抽奖！</div>
+    </div>
+
+    <div class="setup-section" id="edit-panel" style="display:none;">
+      <div class="sec-title">⚙️ 礼物池</div>
+      <div class="toggle-row">
+        <label class="toggle-sw">
+          <input type="checkbox" id="split-toggle" onchange="toggleSplit()">
+          <div class="toggle-sl"></div>
+        </label>
+        <span>分 Big / Tiny 两个池子</span>
+      </div>
+
+      <div class="pool-sec" id="big-section">
+        <div class="pool-sec-title big">🎁 Big Gifts <span id="big-prob" style="font-size:0.66rem;color:#b47fa0;font-weight:600;"></span></div>
+        <div id="big-list"></div>
+        <button class="add-btn" onclick="addGift('big')">＋ 添加礼物</button>
+      </div>
+
+      <div class="pool-sec tiny" id="tiny-section" style="display:none;">
+        <div class="pool-sec-title tiny">🌸 Tiny Gifts <span id="tiny-prob" style="font-size:0.66rem;color:#9a70c0;font-weight:600;"></span></div>
+        <div id="tiny-list"></div>
+        <button class="add-btn tiny" onclick="addGift('tiny')">＋ 添加礼物</button>
+      </div>
+
+      <button class="save-btn" onclick="saveGifts()">💾 保存 &amp; 分享</button>
+      <div id="save-status" style="margin-top:5px;"></div>
+    </div>
+
+  </div>
+
+</div><!-- /app -->
+
+<!-- Result -->
+<div class="result-overlay" id="result-overlay">
+  <div class="confetti-wrap" id="confetti-wrap"></div>
+  <div class="result-card">
+    <div class="result-pool-tag" id="result-pool-tag">BIG GIFTS</div>
+    <div class="result-capsule-big" id="result-cap-big">🎁</div>
+    <div class="result-label">🎉 恭喜抽到！</div>
+    <div class="result-gift-name" id="result-gift-name">神秘礼物</div>
+    <button class="result-close" onclick="closeResult()">好耶！🎊</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── RESPONSIVE SIZING ──
+function applySize() {
+  const vw = Math.min(window.innerWidth, 430);
+  const vh = window.innerHeight;
+  // Available for machine: total - header(52) - tabs(38) - codeRow(40) - status(22) - poolRow(34) - gaps(20) - safeArea(~20)
+  const avail = vh - 52 - 38 - 40 - 22 - 34 - 40;
+  // Machine stack: globe + body_visible (globe*0.44) + base(20) + leg(8) ≈ globe*1.44 + 28
+  // avail = globe*1.44 + 28  →  globe = (avail - 28) / 1.44
+  const globe = Math.max(130, Math.min(195, Math.floor((avail - 28) / 1.44)));
+  const bodyW = Math.round(globe * 0.86);
+  const overlap = Math.round(globe * 0.13);
+  const root = document.documentElement;
+  root.style.setProperty('--globe', globe + 'px');
+  root.style.setProperty('--body-w', bodyW + 'px');
+  root.style.setProperty('--overlap', overlap + 'px');
+  return globe;
+}
+applySize();
+window.addEventListener('resize', () => { applySize(); renderCapsules(); });
+
+// ── DATA ──
+const COLORS = [
+  ['#e63946','#fff'],['#f4a261','#fff'],['#ffd166','#333'],
+  ['#06d6a0','#fff'],['#118ab2','#fff'],['#7b2d8b','#fff'],
+  ['#ff6b9d','#fff'],['#4cc9f0','#333'],['#43aa8b','#fff'],
+  ['#f72585','#fff'],['#3a86ff','#fff'],['#8338ec','#fff']
+];
+const EMOJIS = ['🎁','🌸','🎀','💝','⭐','🌟','🎊','💖','🍀','🎈','🦋','🌈','💎','🍰','🎠'];
+let currentPool = 'big', currentData = null, isSpinning = false;
+
+// ── STORAGE ──
+const skey = c => 'gacha_' + c.toUpperCase();
+function loadData(code) { try { const v = localStorage.getItem(skey(code)); return v ? JSON.parse(v) : null; } catch(e) { return null; } }
+function saveData(code, data) { try { localStorage.setItem(skey(code), JSON.stringify(data)); return true; } catch(e) { return false; } }
+
+// ── TABS ──
+function switchTab(tab) {
+  ['play','setup'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&tab==='play')||(i===1&&tab==='setup')));
+}
+
+// ── PLAY ──
+function loadGifts() {
+  const code = document.getElementById('play-code').value.trim().toUpperCase();
+  if (!code) { showStatus('play-status','请输入暗号','error'); return; }
+  const data = loadData(code);
+  if (!data) { showStatus('play-status',`找不到暗号"${code}"，请检查是否正确`,'error'); return; }
+  currentData = data;
+  const n = data.big.filter(g=>g.trim()).length + (data.split ? data.tiny.filter(g=>g.trim()).length : 0);
+  showStatus('play-status',`✅ 载入成功！共 ${n} 个礼物等你抽`,'success');
+  document.getElementById('crank-btn').disabled = false;
+  renderCapsules();
+}
+
+function selectPool(pool) {
+  currentPool = pool;
+  ['big','tiny','random'].forEach(p => {
+    const d = document.getElementById('dot-'+p); if(d) d.classList.toggle('active', p===pool);
+    const b = document.getElementById('pb-'+p);  if(!b) return;
+    const base = p==='big' ? 'ppb-red' : p==='tiny' ? 'ppb-prp' : 'ppb-org';
+    b.className = 'pool-pick-btn ' + base + (p===pool ? ' sel' : '');
+  });
+}
+
+function spinGacha() {
+  if (isSpinning || !currentData) return;
+  const allBig  = currentData.big.filter(g=>g.trim());
+  const allTiny = currentData.split ? currentData.tiny.filter(g=>g.trim()) : [];
+  let pool = [], poolName = 'big';
+  if (!currentData.split) { pool = allBig; poolName = 'big'; }
+  else if (currentPool==='big')    { pool = allBig;  poolName = 'big'; }
+  else if (currentPool==='tiny')   { pool = allTiny; poolName = 'tiny'; }
+  else {
+    if (Math.random()<.5 && allBig.length)  { pool = allBig;  poolName = 'big'; }
+    else if (allTiny.length)                { pool = allTiny; poolName = 'tiny'; }
+    else                                    { pool = allBig;  poolName = 'big'; }
+  }
+  if (!pool.length) { showToast('这个礼物池是空的！'); return; }
+
+  isSpinning = true;
+  document.getElementById('crank-btn').disabled = true;
+  document.getElementById('slot-empty').style.display = 'none';
+  document.getElementById('slot-result').style.display = 'none';
+  document.getElementById('slot-rolling').style.display = 'block';
+
+  const wrap = document.getElementById('machine-wrap');
+  wrap.classList.add('shake');
+  setTimeout(() => wrap.classList.remove('shake'), 500);
+
+  document.querySelectorAll('.capsule').forEach(c => {
+    c.style.transition = 'none';
+    c.style.transform = `rotate(${(Math.random()*720+360)*(Math.random()>.5?1:-1)}deg)`;
+  });
+  setTimeout(() => document.querySelectorAll('.capsule').forEach(c => {
+    c.style.transition = 'transform 0.5s ease'; c.style.transform = '';
+  }), 400);
+
+  setTimeout(() => {
+    const gift  = pool[Math.floor(Math.random()*pool.length)];
+    const color = COLORS[Math.floor(Math.random()*COLORS.length)];
+    const emoji = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+    document.getElementById('slot-rolling').style.display = 'none';
+    const sc = document.getElementById('slot-cap');
+    sc.style.background = color[0]; sc.textContent = emoji;
+    document.getElementById('slot-txt').textContent = gift;
+    document.getElementById('slot-result').style.display = 'flex';
+    showResult(gift, emoji, color, poolName);
+    isSpinning = false;
+    document.getElementById('crank-btn').disabled = false;
+  }, 800);
+}
+
+function showResult(gift, emoji, color, poolName) {
+  const cap = document.getElementById('result-cap-big');
+  cap.style.background = `radial-gradient(circle at 35% 35%, ${color[0]}cc, ${color[0]} 70%)`;
+  cap.textContent = emoji;
+  document.getElementById('result-gift-name').textContent = gift;
+  const tag = document.getElementById('result-pool-tag');
+  tag.textContent = poolName==='big' ? '🎁 BIG GIFT' : '🌸 TINY GIFT';
+  tag.className = 'result-pool-tag ' + poolName;
+  document.getElementById('result-overlay').classList.add('show');
+  launchConfetti();
+}
+function closeResult() {
+  document.getElementById('result-overlay').classList.remove('show');
+  document.getElementById('confetti-wrap').innerHTML = '';
+}
+function launchConfetti() {
+  const wrap = document.getElementById('confetti-wrap');
+  wrap.innerHTML = '';
+  const cols = ['#e63946','#ffd166','#06d6a0','#118ab2','#ff6b9d','#f4a261','#7b2d8b','#4cc9f0'];
+  for (let i=0;i<55;i++) {
+    const c = document.createElement('div'); c.className = 'confetti-piece';
+    c.style.cssText = `left:${Math.random()*100}%;top:-10px;background:${cols[Math.floor(Math.random()*cols.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.6}s;`;
+    wrap.appendChild(c);
+  }
+}
+
+// ── CAPSULES ──
+function renderCapsules() {
+  const container = document.getElementById('capsule-container');
+  container.innerHTML = '';
+  if (!currentData) return;
+  let gifts = [...currentData.big.filter(g=>g.trim())];
+  if (currentData.split) gifts = [...gifts, ...currentData.tiny.filter(g=>g.trim())];
+  const gs = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--globe')) || 180;
+  const count = Math.min(18, Math.max(gifts.length, 7));
+  const positions = packCircles(count, gs);
+  for (let i=0;i<count;i++) {
+    const cap = document.createElement('div'); cap.className = 'capsule';
+    const color = COLORS[i%COLORS.length];
+    cap.style.cssText = `background:radial-gradient(circle at 35% 30%,${lightenColor(color[0])},${color[0]} 80%);left:${positions[i].x}px;top:${positions[i].y}px;width:${positions[i].r*2}px;height:${positions[i].r*2}px;font-size:${positions[i].r}px;animation-delay:${(i*.4)%3}s;animation-duration:${2.5+(i*.3)%1.5}s;`;
+    cap.textContent = EMOJIS[i%EMOJIS.length];
+    container.appendChild(cap);
+  }
+}
+function lightenColor(hex) {
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgb(${Math.min(255,r+60)},${Math.min(255,g+60)},${Math.min(255,b+60)})`;
+}
+function packCircles(count, size) {
+  const pos=[]; const minR=Math.round(size*.07), maxR=Math.round(size*.105);
+  const cx=size/2, cy=size/2, radius=size/2-3;
+  for (let i=0;i<count;i++) {
+    let placed=false;
+    for (let a=0;a<220;a++) {
+      const r=minR+Math.random()*(maxR-minR);
+      const ang=Math.random()*Math.PI*2, dist=Math.random()*(radius-r);
+      const x=cx+Math.cos(ang)*dist-r, y=cy+Math.sin(ang)*dist-r;
+      const dx=(x+r)-cx, dy=(y+r)-cy;
+      if (Math.sqrt(dx*dx+dy*dy)+r>radius) continue;
+      let ok=true;
+      for (const p of pos) { const ddx=(x+r)-(p.x+p.r),ddy=(y+r)-(p.y+p.r); if(Math.sqrt(ddx*ddx+ddy*ddy)<r+p.r-3){ok=false;break;} }
+      if (ok) { pos.push({x,y,r}); placed=true; break; }
+    }
+    if (!placed) pos.push({x:cx-minR+Math.random()*12-6, y:cy-minR+Math.random()*12-6, r:minR});
+  }
+  return pos;
+}
+
+// ── SETUP ──
+let splitEnabled = false;
+function checkCode() {
+  const code = document.getElementById('setup-code').value.trim().toUpperCase();
+  if (!code) { showStatus('setup-status','请先输入暗号','error'); return; }
+  const existing = loadData(code);
+  if (existing) { showStatus('setup-status',`✅ 暗号"${code}"已存在，载入礼物池`,'success'); loadEditData(existing); }
+  else           { showStatus('setup-status',`✨ 新暗号"${code}"，开始填写吧！`,'info'); loadEditData(null); }
+  document.getElementById('edit-panel').style.display = 'block';
+}
+function loadEditData(data) {
+  splitEnabled = data ? data.split : false;
+  document.getElementById('split-toggle').checked = splitEnabled;
+  document.getElementById('tiny-section').style.display = splitEnabled ? 'block' : 'none';
+  renderGiftList('big', data ? data.big : ['']);
+  renderGiftList('tiny', data ? data.tiny : ['']);
+  updateProb();
+}
+function toggleSplit() {
+  splitEnabled = document.getElementById('split-toggle').checked;
+  document.getElementById('tiny-section').style.display = splitEnabled ? 'block' : 'none';
+  updateProb();
+}
+function renderGiftList(pool, gifts) {
+  document.getElementById(pool+'-list').innerHTML = '';
+  gifts.forEach(g => addGiftItem(pool, g));
+}
+function addGift(pool) { addGiftItem(pool, ''); }
+function addGiftItem(pool, value) {
+  const container = document.getElementById(pool+'-list');
+  const row = document.createElement('div'); row.className = 'gift-item';
+  const inp = document.createElement('input'); inp.type='text'; inp.className='gift-input';
+  inp.placeholder = pool==='big' ? '大礼物，如：烛光晚餐' : '小礼物，如：一束花';
+  inp.value = value; inp.maxLength = 30;
+  const del = document.createElement('button'); del.className='del-btn'; del.textContent='×';
+  del.onclick = () => { row.remove(); updateProb(); };
+  row.appendChild(inp); row.appendChild(del); container.appendChild(row); updateProb();
+}
+function updateProb() {
+  document.getElementById('big-prob').textContent  = splitEnabled ? '· 50% 概率' : '';
+  document.getElementById('tiny-prob').textContent = splitEnabled ? '· 50% 概率' : '';
+}
+function getVals(pool) {
+  return Array.from(document.getElementById(pool+'-list').querySelectorAll('.gift-input')).map(i=>i.value.trim()).filter(v=>v);
+}
+function saveGifts() {
+  const code = document.getElementById('setup-code').value.trim().toUpperCase();
+  if (!code) { showStatus('save-status','请先设置暗号','error'); return; }
+  const big = getVals('big'), tiny = splitEnabled ? getVals('tiny') : [];
+  if (!big.length) { showStatus('save-status','至少填写一个 Big Gift','error'); return; }
+  if (splitEnabled && !tiny.length) { showStatus('save-status','分池模式下 Tiny 至少填写一个','error'); return; }
+  const ok = saveData(code, { big, tiny, split: splitEnabled, updatedAt: Date.now() });
+  if (ok) { showStatus('save-status',`✅ 保存成功！把暗号"${code}"告诉 TA 吧 💌`,'success'); showToast(`暗号：${code}，共 ${big.length+tiny.length} 个礼物 💝`); }
+  else    { showStatus('save-status','保存失败，检查浏览器存储权限','error'); }
+}
+
+// ── UTILS ──
+function showStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  el.innerHTML = `<div class="status-msg ${type}">${msg}</div>`;
+  setTimeout(() => { if (el.innerHTML.includes(msg)) el.innerHTML=''; }, 4000);
+}
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── INIT ──
+selectPool('big');
+const urlParams = new URLSearchParams(window.location.search);
+const urlCode = urlParams.get('code');
+if (urlCode) { document.getElementById('play-code').value = urlCode.toUpperCase(); setTimeout(loadGifts, 200); }
+</script>
+</body>
+</html>
